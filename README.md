@@ -4,6 +4,7 @@ Presentación interactiva y código práctico en Python sobre el modelado, la re
 
 Este material está diseñado para estudiantes y profesionales de **Ciencias de la Computación** e **Ingeniería**, conectando la intuición geométrica y la eficiencia algorítmica con la toma de decisiones operativas.
 
+ [Presentacion](https://santiagoglezch7.github.io/Optimization1_Semester2026/)
 ---
 
 ## Tabla de contenido
