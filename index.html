@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programación Lineal para Optimizar Costos de Producción</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a33;
+      --surface-2: #192447;
+      --text: #eef2ff;
+      --muted: #9fb0d9;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --border: rgba(255, 255, 255, 0.1);
+      --code-bg: #070b16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162347 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 10%;
+      transition: width 0.25s ease;
+      z-index: 50;
+    }
+
+    .deck {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1040px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.75rem 3rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    p {
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin-bottom: 0.35rem;
+    }
+
+    ul, ol {
+      margin-left: 1.35rem;
+      line-height: 1.65;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.96rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #dbeafe;
+      margin-top: 0.75rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--accent);
+    }
+
+    pre code {
+      color: inherit;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent-2);
+      background: rgba(52, 211, 153, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 12px 12px 0;
+      margin-top: 1.25rem;
+    }
+
+    .speaker-notes {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 0.94rem;
+    }
+
+    .speaker-notes.visible {
+      display: block;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      z-index: 40;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #233261;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .counter {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 640px) {
+      .slide {
+        padding: 1.75rem 1.35rem;
+      }
+      .controls {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <main class="deck">
+    <!-- Slide 1 -->
+    <section class="slide active" data-slide="1">
+      <span class="tag">Ciencias de la Computación · Optimización</span>
+      <h1>Programación Lineal para Optimizar Costos de Producción</h1>
+      <p class="muted" style="font-size: 1.2rem;">
+        De la explosión combinatoria a la decisión óptima en segundos mediante modelos lineales y análisis marginal.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Enfoque</h3>
+          <p class="muted" style="margin:0;">Caso práctico de producción desde el minuto uno.</p>
+        </div>
+        <div class="card">
+          <h3>Algorítmica</h3>
+          <p class="muted" style="margin:0;">Estructura convexa frente a búsqueda exhaustiva.</p>
+        </div>
+        <div class="card">
+          <h3>Práctica</h3>
+          <p class="muted" style="margin:0;">Formulación, holguras, precios sombra y código.</p>
+        </div>
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Abre con energía. Deja el título claro y conecta de inmediato con cómo un modelo matemático resuelve decisiones que a simple vista parecen inabordables.
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" data-slide="2">
+      <span class="tag">01 · Escala e Impacto Real</span>
+      <h2>Más de un millón de variables: fuerza bruta vs. solución en segundos</h2>
+      <p>
+        En planificación de manufactura y logística moderna, los modelos superan fácilmente <strong>10⁶ variables y restricciones</strong>. Evaluar combinaciones por fuerza bruta tardaría más que la edad del universo; un solver de programación lineal halla el óptimo global en segundos.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="stat-big">&gt; 10⁶ variables</div>
+          <p class="muted" style="margin:0;">Espacio combinatorio intratable por enumeración directa, resuelto en segundos gracias a la estructura lineal y convexa.</p>
+        </div>
+        <div class="card">
+          <div class="stat-big">$200M+ / año</div>
+          <p class="muted" style="margin:0;">Ahorros reportados en el rediseño de producción y distribución de Procter &amp; Gamble al reasignar qué y dónde fabricar.</p>
+        </div>
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Contrasta el límite computacional de la fuerza bruta con el ahorro real de más de 200 millones de dólares anuales en Procter &amp; Gamble.
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide" data-slide="3">
+      <span class="tag">02 · Escenario de Producción</span>
+      <h2>Una fábrica con tres productos y recursos limitados</h2>
+      <p>
+        Debemos fabricar unidades de <strong>A</strong>, <strong>B</strong> y <strong>C</strong> minimizando el costo total de producción:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Parámetro</th>
+            <th>Producto A</th>
+            <th>Producto B</th>
+            <th>Producto C</th>
+            <th>Límite / Meta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Costo unitario</strong></td>
+            <td>$12</td>
+            <td>$18</td>
+            <td>$25</td>
+            <td>Minimizar costo total</td>
+          </tr>
+          <tr>
+            <td><strong>Horas de máquina</strong></td>
+            <td>2 h</td>
+            <td>3 h</td>
+            <td>4 h</td>
+            <td>&le; 100 h disponibles</td>
+          </tr>
+          <tr>
+            <td><strong>Materia prima</strong></td>
+            <td>4 kg</td>
+            <td>2 kg</td>
+            <td>3 kg</td>
+            <td>&le; 120 kg disponibles</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>Demanda mínima:</strong> Producir al menos <strong>20 unidades en total</strong> (<code>A + B + C &ge; 20</code>).
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Pregunta a la audiencia: si solo eligiéramos el producto más barato ($12), ¿qué restricciones limitarían esa decisión?
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide" data-slide="4">
+      <span class="tag">03 · Anatomía del Modelo</span>
+      <h2>Traduciendo la operación a un modelo matemático</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Variables de decisión</h3>
+          <p class="muted" style="margin:0;"><code>x_A, x_B, x_C &ge; 0</code><br/>Unidades a fabricar de cada producto.</p>
+        </div>
+        <div class="card">
+          <h3>Función objetivo</h3>
+          <p class="muted" style="margin:0;"><code>Min Z = 12x_A + 18x_B + 25x_C</code><br/>Costo total de producción.</p>
+        </div>
+        <div class="card">
+          <h3>Restricciones</h3>
+          <p class="muted" style="margin:0;">
+            <code>2x_A + 3x_B + 4x_C &le; 100</code><br/>
+            <code>4x_A + 2x_B + 3x_C &le; 120</code><br/>
+            <code>x_A + x_B + x_C &ge; 20</code>
+          </p>
+        </div>
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Muestra la correspondencia directa entre el problema de negocio y las ecuaciones lineales.
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide" data-slide="5">
+      <span class="tag">04 · Geometría y Cómputo</span>
+      <h2>¿Por qué importa la linealidad en Ciencias de la Computación?</h2>
+      <ul>
+        <li><strong>Proporcionalidad sin términos cruzados:</strong> No hay productos entre variables (<code>x_A · x_B</code>) ni potencias no lineales.</li>
+        <li><strong>Región factible convexa:</strong> Las desigualdades lineales forman un poliedro convexo; cualquier óptimo local es también <strong>óptimo global</strong>.</li>
+        <li><strong>Algoritmos eficientes:</strong> Métodos como <em>Símplex</em> (vértices) o <em>Punto Interior</em> (y motores como HiGHS) evitan explorar un espacio combinatorio ciego.</li>
+      </ul>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Conecta la convexidad con la garantía de optimalidad global sin recorrer todo el espacio de soluciones.
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide" data-slide="6">
+      <span class="tag">05 · Dualidad y Valor de Decisión</span>
+      <h2>¿Cuánto vale relajar una restricción en la fábrica?</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Holgura (slack / residual)</h3>
+          <p class="muted" style="margin:0;">
+            Mide margen o recurso no agotado. Si es <code>0</code>, el recurso está <strong>saturado</strong> (restricción activa); si es mayor que <code>0</code>, sobra capacidad.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Precio sombra / Multiplicador dual</h3>
+          <p class="muted" style="margin:0;">
+            Indica cómo cambia el valor óptimo por unidad adicional del lado derecho (mientras la base óptima siga válida). En minimización, relajar un límite superior puede <strong>reducir el costo</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Regla práctica:</strong> Si conseguir 1 unidad extra de un recurso saturado cuesta menos que el beneficio marginal de relajarlo, conviene evaluarlo.
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Explica que el modelo no solo entrega un número final, sino señales económicas sobre qué cuello de botella limita la operación.
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide" data-slide="7">
+      <span class="tag">06 · Implementación Práctica</span>
+      <h2>Resolviendo el modelo en Python con SciPy (HiGHS)</h2>
+      <pre><code>import numpy as np
+from scipy.optimize import linprog
+
+c = np.array([12.0, 18.0, 25.0])  # Minimizar costo: A, B, C
+
+A_ub = np.array([
+    [2.0, 3.0, 4.0],    # Horas máquina &lt;= 100
+    [4.0, 2.0, 3.0],    # Materia prima &lt;= 120
+    [-1.0, -1.0, -1.0]  # Demanda &gt;= 20  =&gt;  -A - B - C &lt;= -20
+])
+b_ub = np.array([100.0, 120.0, -20.0])
+
+res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=(0, None), method="highs")
+print("Costo mínimo:", res.fun)
+print("Cantidades (A, B, C):", res.x)
+print("Holguras:", res.ineqlin.residual)
+print("Duales / marginales:", res.ineqlin.marginals)</code></pre>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Observa que la restricción de demanda mínima (<code>&ge; 20</code>) se multiplica por <code>-1</code> para expresarla en forma <code>A_ub @ x &le; b_ub</code>.
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide" data-slide="8">
+      <span class="tag">07 · Análisis de Sensibilidad</span>
+      <h2>Qué cambia cuando se mueven los parámetros</h2>
+      <ul>
+        <li><strong>Variación de costos unitarios:</strong> Cambia la inclinación de la función objetivo y puede desplazar el vértice óptimo.</li>
+        <li><strong>Variación de recursos (horas o materia prima):</strong> Si el recurso no está saturado (holgura positiva), pequeños cambios no alteran el óptimo de inmediato.</li>
+        <li><strong>Uso en toma de decisiones:</strong> Permite simular escenarios (subida de insumos, paros de máquina o picos de demanda) antes de ejecutar en planta.</li>
+      </ul>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Destaca el valor del análisis de sensibilidad frente a datos reales que nunca son completamente estáticos.
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide" data-slide="9">
+      <span class="tag">08 · Depuración de Modelos</span>
+      <h2>Errores frecuentes al modelar programación lineal</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Modelo infactible</h3>
+          <p class="muted" style="margin:0;">Restricciones contradictorias: no existe ningún punto que cumpla todas a la vez.</p>
+        </div>
+        <div class="card">
+          <h3>Modelo no acotado</h3>
+          <p class="muted" style="margin:0;">Faltan cotas o signos adecuados; la función objetivo puede crecer o decrecer sin límite.</p>
+        </div>
+        <div class="card">
+          <h3>Unidades mezcladas</h3>
+          <p class="muted" style="margin:0;">Combinar minutos con horas o gramos con kilogramos distorsiona toda la solución.</p>
+        </div>
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Al igual que en depuración de software, revisar dimensiones, signos y restricciones evita errores silenciosos o estados de infactibilidad.
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" data-slide="10">
+      <span class="tag">09 · Frontera y Cierre</span>
+      <h2>Cuándo pasar a variables enteras y conclusiones clave</h2>
+      <ul>
+        <li><strong>Programación Lineal Entera (MILP):</strong> Si las decisiones son binarias (<em>abrir o no una planta</em>) o lotes indivisibles, aparece complejidad <strong>NP-difícil</strong> y se usan técnicas como <em>Branch and Bound</em>.</li>
+        <li><strong>Mensaje principal:</strong> Combinar modelado matemático preciso con solvers modernos permite resolver problemas de alta escala de forma rápida, auditable y rentable.</li>
+      </ul>
+      <div class="callout">
+        <strong>Cierre:</strong> Una buena formulación convierte un problema complejo de costos en decisiones respaldadas por datos.
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Cierra resumiendo la conexión entre modelado, algoritmos de optimización y decisiones de costo en producción.
+      </div>
+    </section>
+    <!-- Slide 7b: Captura de ejecución real -->
+    <section class="slide" data-slide="7b">
+      <span class="tag">06b · Evidencia de Ejecución</span>
+      <h2>Salida real del solver en mi entorno</h2>
+      <p class="muted">
+        Captura de la consola mostrando el estado de convergencia, el costo mínimo y los valores de variables, holguras y duales.
+      </p>
+      <div class="card" style="text-align: center;">
+        <img
+          src="images/corrida-python.png"
+          alt="Captura de pantalla de la consola ejecutando el modelo de programación lineal en Python"
+          style="max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);"
+        />
+      </div>
+      <div class="speaker-notes">
+        <strong>Nota del presentador:</strong> Señala en la captura el costo óptimo obtenido y qué restricciones quedaron en cero (activas) frente a las que tienen holgura.
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="btn-group">
+      <button id="prevBtn" type="button">← Anterior</button>
+      <button id="nextBtn" type="button">Siguiente →</button>
+    </div>
+    <span class="counter" id="counter">Diapositiva 1 de 10</span>
+    <div class="btn-group">
+      <button id="notesBtn" type="button">Notas (N)</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const notesBtn = document.getElementById("notesBtn");
+    const counter = document.getElementById("counter");
+    const progressBar = document.getElementById("progressBar");
+
+    let current = 0;
+    let notesVisible = false;
+
+    function render() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle("active", idx === current);
+        const notes = slide.querySelector(".speaker-notes");
+        if (notes) notes.classList.toggle("visible", notesVisible);
+      });
+      counter.textContent = `Diapositiva ${current + 1} de ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function goTo(idx) {
+      if (idx >= 0 && idx < slides.length) {
+        current = idx;
+        render();
+      }
+    }
+
+    prevBtn.addEventListener("click", () => goTo(current - 1));
+    nextBtn.addEventListener("click", () => goTo(current + 1));
+    notesBtn.addEventListener("click", () => {
+      notesVisible = !notesVisible;
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") goTo(current + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") goTo(current - 1);
+      if (e.key.toLowerCase() === "n") {
+        notesVisible = !notesVisible;
+        render();
+      }
+    });
+
+
+    render();
+  </script>
+
+
+
+</body>
+</html>
